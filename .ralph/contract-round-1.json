@@ -1,0 +1,34 @@
+{
+  "storyId": "US-001",
+  "storyTitle": "Create Chrome Extension Skeleton and Inject Web Search Button in Expert Mode",
+  "roundNumber": 1,
+  "score": 78,
+  "proposedScope": "Create the minimum viable Chrome Extension Manifest V3 skeleton with a content script that detects Expert mode on chat.deepseek.com and injects a Web Search toggle button into the textarea toolbar. Files to create: (1) manifest.json — MV3 declaration with permissions (storage, activeTab), host_permissions (chat.deepseek.com), content_scripts config; (2) content.js — Expert mode detection via div[role='radio'] aria-checked, button injection reusing .ds-toggle-button class, MutationObserver for SPA navigation re-injection, input-empty disabled state; (3) tsconfig.json — for typecheck only (checkJs: true, allowJs: true, noEmit: true). Scope EXCLUDES: actual search API calls (US-002), API key popup (US-003), search result formatting (US-004), loading/error states (US-005). The button in this story only toggles a console.log placeholder on click — actual search triggering is US-002.",
+  "verificationSteps": [
+    "1. Run 'npx tsc --noEmit' in workspace/deepseek-websearch-extension/ — must pass with zero errors",
+    "2. Open Chrome, navigate to chrome://extensions, enable Developer mode, click 'Load unpacked', select workspace/deepseek-websearch-extension/ directory — extension should load without errors",
+    "3. Navigate to https://chat.deepseek.com/ — verify content script injected (check Chrome DevTools > Sources > Content scripts for content.js)",
+    "4. Switch to Expert mode (click the second div[role='radio'] if not already selected) — verify a Web Search button (.ds-toggle-button class) appears in the textarea toolbar area. Use DevTools Console: document.querySelector('.ds-toggle-button[data-testid=\"web-search-btn\"]') should return the button element",
+    "5. Switch to Instant mode (click the first div[role='radio']) — verify the Web Search button is hidden (display:none or removed from DOM). In DevTools Console: the button should not be visible",
+    "6. With Expert mode active, verify the button is disabled (non-clickable, has aria-disabled=\"true\" or ds-toggle-button--disabled class) when the textarea is empty. Type text into textarea, verify button becomes enabled",
+    "7. Navigate to a different DeepSeek conversation (click a conversation in the sidebar) — verify the button reappears in Expert mode after SPA navigation (MutationObserver re-injects it). Check via DevTools Console",
+    "8. Navigate to https://chat.deepseek.com/ (fresh page, not SPA) — verify button appears in Expert mode after page load"
+  ],
+  "acceptanceCriteria": [
+    "manifest.json exists with manifest_version: 3, permissions: ['storage', 'activeTab'], host_permissions: ['https://chat.deepseek.com/*'], content_scripts with matches, js, run_at",
+    "content.js exists and uses div[role='radio'] with aria-checked attribute to detect Expert mode (index 1, aria-checked='true' = Expert)",
+    "In Expert mode, a button with class .ds-toggle-button and data-testid='web-search-btn' is injected into the textarea's parent toolbar area. Button reuses existing DeepSeek toggle button styling",
+    "In Instant mode (index 0, aria-checked='true'), the injected button is hidden (CSS display:none)",
+    "MutationObserver is used to watch for DOM changes (childList + subtree on document.body or app root) and SPA navigation (URL change via pushState/replaceState). On navigation, button is re-injected if Expert mode is active",
+    "When textarea value is empty string, the button has aria-disabled='true' and visual disabled state. When textarea has content, button is enabled",
+    "Typecheck passes: npx tsc --noEmit exits with code 0"
+  ],
+  "status": "locked",
+  "history": [
+    {"timestamp": "2026-06-24T01:30:00Z", "actor": "generator", "action": "proposed", "message": "Initial contract proposal for US-001. Researched Chrome Extension MV3 best practices: SPA content scripts need MutationObserver for DOM quiescence (document_idle fires before React hydration), Shadow DOM recommended for style isolation but this story explicitly requires reusing .ds-toggle-button class for visual consistency with DeepSeek's native UI. Referenced OpenCLI clis/deepseek/utils.js for precise DOM selectors (TEXTAREA_SELECTOR, div[role='radio'], .ds-toggle-button). Verified cli-index.json confirms tsc available for typecheck. Scope limited to: manifest.json + content.js + tsconfig.json. Excluded: background service worker, API calls, popup, search formatting, state feedback."},
+    {"timestamp": "2026-06-24T01:35:00Z", "actor": "evaluator", "action": "locked", "message": "Contract APPROVED. Score: 78/100 (Scope: 80, Verifiability: 85, Edge Cases: 60, Verification Steps: 75). All tools verified in index tables: tsc (cli-index.json), DOM selectors (OpenCLI clis/deepseek/utils.js). All 7 acceptance criteria are objectively verifiable with specific DOM selectors. Edge cases adequately covered for a first-story skeleton: SPA navigation, fresh page load, empty input state. Contract is now LOCKED — no further modifications allowed by either party."}
+  ],
+  "lockedAt": "2026-06-24T01:35:00Z",
+  "evaluatorSignature": "evaluator-v1",
+  "generatorSignature": "generator-v1"
+}
